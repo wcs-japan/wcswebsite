@@ -1,5 +1,6 @@
+
 <!doctype html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,75 +13,64 @@
       referrerpolicy="no-referrer"
     />
   </head>
+
   <body>
     <header class="header">
-  <a href="index.html" class="logo">
-    <img src="images/logo.png" alt="WCS Logo" />
-  </a>
+      <a href="index.html" class="logo">
+        <img src="images/logo.png" alt="WCS Logo" />
+      </a>
 
-  <nav class="nav" id="main-nav" aria-label="Main navigation">
-    <a href="index.html" data-i18n="nav.home">ホーム</a>
-    <a href="news.html" data-i18n="nav.news">ニュース</a>
-    <a href="about.html" data-i18n="nav.about">WCSについて</a>
-    <a href="contact.html" data-i18n="nav.contact">お問い合わせ</a>
-  </nav>
+      <nav class="nav" id="main-nav" aria-label="Main navigation">
+        <a href="index.html" data-i18n="nav.home">ホーム</a>
+        <a href="news.html" data-i18n="nav.news">ニュース</a>
+        <a href="about.html" data-i18n="nav.about">WCSについて</a>
+        <a href="contact.html" data-i18n="nav.contact">お問い合わせ</a>
+      </nav>
 
-  <div class="language-switch">
-    <button type="button" class="lang-btn" id="language-toggle">
-      日本語 / EN
-    </button>
-  </div>
+      <div class="language-switch">
+        <button type="button" class="lang-btn" id="language-toggle">
+          日本語 / EN
+        </button>
+      </div>
 
-  <button
-    type="button"
-    class="menu-toggle"
-    aria-label="Open menu"
-    aria-controls="main-nav"
-    aria-expanded="false"
-  >
-    <span></span>
-    <span></span>
-    <span></span>
-  </button>
-</header>
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-label="Open menu"
+        aria-controls="main-nav"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </header>
 
     <section class="banner">
       <img src="images/banner.png" alt="Banner" />
     </section>
 
     <section class="news">
-  <h1>News</h1>
+      <h1 data-i18n="home.newsTitle">News</h1>
 
-  <div id="home-news-list"></div>
+      <div id="home-news-list"></div>
 
-  <a href="news.html" class="news-more-btn">
-    もっと見る
-    <i class="fa-solid fa-arrow-right"></i>
-  </a>
-</section>
-
-<section class="events">
-  <h2>現在募集中のイベント</h2>
-  <div id="recruiting-events" class="event-list"></div>
-</section>
-
-<script src="news-data.js"></script>
-
-<script>
-  const homeNewsList = document.getElementById("home-news-list");
-
-  newsData.slice(0, 4).forEach((news) => {
-    homeNewsList.innerHTML += `
-      <a href="news-detail.html?id=${news.id}" class="news-item">
-        <span class="news-date">${news.date}</span>
-        <span class="news-title">${news.title}</span>
+      <a href="news.html" class="news-more-btn">
+        <span data-i18n="home.newsMore">もっと見る</span>
+        <i class="fa-solid fa-arrow-right"></i>
       </a>
-    `;
-  });
-</script>
+    </section>
 
-   <a
-      href="https://discord.gg/UCfJjAPaS"
+    <section class="events">
+      <h2 data-i18n="home.recruitingTitle">
+        現在募集中のイベント
+      </h2>
+
+      <div id="recruiting-events" class="event-list"></div>
+    </section>
+
+    <a
+      href="https://discord.gg/ZnkdraY7uP"
       target="_blank"
       rel="noopener noreferrer"
       class="discord-btn"
@@ -88,76 +78,110 @@
     >
       <i class="fa-brands fa-discord"></i>
     </a>
-    
+
+    <script src="news-data.js"></script>
+
+    <script>
+      const homeNewsList = document.getElementById("home-news-list");
+      const eventList = document.getElementById("recruiting-events");
+
+      function renderHomeNews(lang = "ja") {
+        const localizedNews = getLocalizedNews(lang);
+
+        homeNewsList.innerHTML = localizedNews
+          .slice(0, 4)
+          .map((news) => `
+            <a href="news-detail.html?id=${news.id}" class="news-item">
+              <span class="news-date">${news.date}</span>
+              <span class="news-title">${news.title}</span>
+            </a>
+          `)
+          .join("");
+      }
+
+      function renderRecruitingEvents(lang = "ja") {
+        const localizedNews = getLocalizedNews(lang);
+
+        eventList.innerHTML = "";
+
+        localizedNews
+          .filter((news) => news.recruiting === true)
+          .forEach((news) => {
+            const card = document.createElement("a");
+            card.className = "event-card";
+            card.href = `news-detail.html?id=${encodeURIComponent(news.id)}`;
+
+            const title = document.createElement("h3");
+            title.className = "event-title";
+            title.textContent = news.eventTitle || news.title;
+
+            const deadline = document.createElement("p");
+            deadline.className = "event-deadline";
+
+            const deadlineLabel = translations[lang]["news.deadline"];
+
+            deadline.textContent =
+              lang === "en"
+                ? `${deadlineLabel}: ${news.applicationDeadline}`
+                : `${deadlineLabel}：${news.applicationDeadline}`;
+
+            card.append(title, deadline);
+            eventList.appendChild(card);
+          });
+      }
+
+      document.addEventListener("languageChanged", (event) => {
+        const lang = event.detail.language;
+
+        renderHomeNews(lang);
+        renderRecruitingEvents(lang);
+      });
+    </script>
+
     <script src="language.js"></script>
 
     <script>
-  const menuToggle = document.querySelector(".menu-toggle");
-  const mainNav = document.getElementById("main-nav");
+      const menuToggle = document.querySelector(".menu-toggle");
+      const mainNav = document.getElementById("main-nav");
 
-  function setMenuOpen(open) {
-    mainNav.classList.toggle("is-open", open);
-    menuToggle.setAttribute("aria-expanded", String(open));
-    menuToggle.setAttribute(
-      "aria-label",
-      open ? "Close menu" : "Open menu"
-    );
-  }
+      function setMenuOpen(open) {
+        mainNav.classList.toggle("is-open", open);
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute(
+          "aria-label",
+          open ? "Close menu" : "Open menu"
+        );
+      }
 
-  menuToggle.addEventListener("click", () => {
-    setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
-  });
+      menuToggle.addEventListener("click", () => {
+        setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+      });
 
-  mainNav.addEventListener("click", (event) => {
-    if (event.target.closest("a")) {
-      setMenuOpen(false);
-    }
-  });
+      mainNav.addEventListener("click", (event) => {
+        if (event.target.closest("a")) {
+          setMenuOpen(false);
+        }
+      });
 
-  document.addEventListener("click", (event) => {
-    if (!event.target.closest(".header")) {
-      setMenuOpen(false);
-    }
-  });
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".header")) {
+          setMenuOpen(false);
+        }
+      });
 
-  document.addEventListener("keydown", (event) => {
-    if (
-      event.key === "Escape" &&
-      menuToggle.getAttribute("aria-expanded") === "true"
-    ) {
-      setMenuOpen(false);
-      menuToggle.focus();
-    }
-  });
+      document.addEventListener("keydown", (event) => {
+        if (
+          event.key === "Escape" &&
+          menuToggle.getAttribute("aria-expanded") === "true"
+        ) {
+          setMenuOpen(false);
+          menuToggle.focus();
+        }
+      });
 
-  window.matchMedia("(max-width: 768px)").addEventListener("change", () => {
-    setMenuOpen(false);
-  });
-</script>
-
-<script>
-  const eventList = document.getElementById("recruiting-events");
-
-  newsData
-    .filter((news) => news.recruiting === true)
-    .forEach((news) => {
-      const card = document.createElement("a");
-      card.className = "event-card";
-      card.href = `news-detail.html?id=${encodeURIComponent(news.id)}`;
-
-      const title = document.createElement("h3");
-      title.className = "event-title";
-      title.textContent = news.eventTitle || news.title;
-
-      const deadline = document.createElement("p");
-      deadline.className = "event-deadline";
-      deadline.textContent = `応募締め切り：${news.applicationDeadline}`;
-
-      card.append(title, deadline);
-      eventList.appendChild(card);
-    });
-</script>
-
+      window.matchMedia("(max-width: 768px)").addEventListener("change", () => {
+        setMenuOpen(false);
+      });
+    </script>
   </body>
-  
 </html>

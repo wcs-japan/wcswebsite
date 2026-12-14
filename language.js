@@ -5,6 +5,23 @@ const translations = {
     "nav.about": "WCSについて",
     "nav.contact": "お問い合わせ",
 
+    "news.heroTitle": "- お知らせ -",
+"news.heroSubtitle": "News",
+"news.heading": "News",
+"news.description": "White Coat Society Japanからのお知らせ",
+"news.back": "お知らせ一覧へ",
+"news.readMore": "詳しく見る",
+"news.recruiting": "参加者募集中",
+"news.closed": "募集終了",
+"news.deadline": "応募締め切り",
+"news.apply": "お申し込みはこちら",
+"news.notFound": "記事が見つかりませんでした。",
+"news.eventTitle": "イベント名",
+
+"home.newsTitle": "News",
+"home.newsMore": "もっと見る",
+"home.recruitingTitle": "現在募集中のイベント",
+
     "contact.heroTitle": "- お問い合わせ -",
     "contact.heroSubtitle": "Contact info",
     "contact.formTitle": "お問い合わせフォーム",
@@ -78,6 +95,23 @@ const translations = {
     "nav.about": "About WCS",
     "nav.contact": "Contact",
 
+    "news.heroTitle": "- News -",
+"news.heroSubtitle": "News",
+"news.heading": "News",
+"news.description": "Latest news from White Coat Society Japan",
+"news.back": "Back to News",
+"news.readMore": "Read More",
+"news.recruiting": "Applications Open",
+"news.closed": "Applications Closed",
+"news.deadline": "Application Deadline",
+"news.apply": "Apply Here",
+"news.notFound": "Article not found.",
+"news.eventTitle": "Event Title",
+
+"home.newsTitle": "News",
+"home.newsMore": "View More",
+"home.recruitingTitle": "Events Open for Applications",
+
     "contact.heroTitle": "- Contact -",
     "contact.heroSubtitle": "Contact info",
     "contact.formTitle": "Contact Form",
@@ -146,18 +180,19 @@ const translations = {
   }
 };
 
-let currentLanguage = localStorage.getItem("wcs-language") || "ja";
+let currentLanguage =
+  localStorage.getItem("wcs-language") === "en" ? "en" : "ja";
 
 function setLanguage(lang) {
-  currentLanguage = lang;
+  currentLanguage = lang === "en" ? "en" : "ja";
 
-  document.documentElement.lang = lang;
+  document.documentElement.lang = currentLanguage;
 
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const key = element.dataset.i18n;
 
-    if (translations[lang][key]) {
-      element.textContent = translations[lang][key];
+    if (translations[currentLanguage][key]) {
+      element.textContent = translations[currentLanguage][key];
     }
   });
 
@@ -165,17 +200,27 @@ function setLanguage(lang) {
 
   if (toggleButton) {
     toggleButton.textContent =
-      lang === "ja" ? "日本語 / EN" : "JP / English";
+      currentLanguage === "ja" ? "日本語 / EN" : "JP / English";
   }
 
-  localStorage.setItem("wcs-language", lang);
+  localStorage.setItem("wcs-language", currentLanguage);
+
+  document.dispatchEvent(
+    new CustomEvent("languageChanged", {
+      detail: {
+        language: currentLanguage
+      }
+    })
+  );
 }
 
 const toggleButton = document.getElementById("language-toggle");
 
 if (toggleButton) {
   toggleButton.addEventListener("click", () => {
-    const nextLanguage = currentLanguage === "ja" ? "en" : "ja";
+    const nextLanguage =
+      currentLanguage === "ja" ? "en" : "ja";
+
     setLanguage(nextLanguage);
   });
 }
